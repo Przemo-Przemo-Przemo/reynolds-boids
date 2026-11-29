@@ -1,39 +1,47 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BoidsManager : MonoBehaviour
 {
     [Header("Spawn")]
-    [SerializeField] private GameObject boidPrefab;
-    [SerializeField] private int boidCount = 100;
+    [SerializeField] private GameObject boidPrefab;         // prefab ryby (musi mieć Rigidbody)
+    [SerializeField] private int boidCount = 100;           // liczba boidów (koszt rośnie kwadratowo)
 
     [Header("Zasięgi (r_v, r_p)")]
-    [SerializeField] private float visualRange = 3f;
-    [SerializeField] private float protectedRange = 0.6f;
+    [SerializeField] private float visualRange = 3f;        // [visual_range] zasięg widzenia sąsiadów (alignment + cohesion)
+    [SerializeField] private float protectedRange = 0.6f;   // [protected_range] przestrzeń osobista - bliżej działa separacja
 
     [Header("Współczynniki (k_avoid, k_match, k_center, k_turn)")]
-    [SerializeField] private float avoidFactor = 4f;        // 1/s^2
-    [SerializeField] private float matchingFactor = 0.45f;  // 1/s
-    [SerializeField] private float centeringFactor = 0.04f; // 1/s^2
-    [SerializeField] private float turnFactor = 6f;         // jednostki/s^2
+    [SerializeField] private float avoidFactor = 4f;        // [avoidfactor] siła separacji, 1/s^2
+    [SerializeField] private float matchingFactor = 0.45f;  // [matchingfactor] siła dopasowania prędkości (alignment), 1/s
+    [SerializeField] private float centeringFactor = 0.04f; // [centeringfactor] siła dążenia do środka stada (cohesion), 1/s^2
+    [SerializeField] private float turnFactor = 6f;         // [turnfactor] przyspieszenie zawracające przy ścianie, jednostki/s^2
 
     [Header("Prędkość (jednostki/s)")]
-    [SerializeField] private float minSpeed = 2f;
-    [SerializeField] private float maxSpeed = 4f;
+    [SerializeField] private float minSpeed = 2f;           // [minspeed] minimalna prędkość boida
+    [SerializeField] private float maxSpeed = 4f;           // [maxspeed] maksymalna prędkość boida
 
     [Header("Granice")]
-    [SerializeField] private Vector3 boundsSize = new Vector3(24f, 16f, 24f);
-    [SerializeField] private float margin = 4f;
+    [SerializeField] private Vector3 boundsSize = new Vector3(24f, 16f, 24f); // rozmiar zbiornika wyśrodkowanego na tym obiekcie
+    [SerializeField] private float margin = 4f;             // [margin] odległość od ściany, od której działa turnFactor
 
     [Header("Bias (0 boidów = wyłączony)")]
-    [SerializeField] private int scoutGroup1Count = 10; // w prawo (+x)
-    [SerializeField] private int scoutGroup2Count = 10; // w lewo (-x)
-    [SerializeField] private float biasVal = 0.01f;     // 1/s
+    [SerializeField] private int scoutGroup1Count = 10;     // [scout group 1] liczba boidów ciągniętych w prawo (+x)
+    [SerializeField] private int scoutGroup2Count = 10;     // [scout group 2] liczba boidów ciągniętych w lewo (-x)
+    [SerializeField] private float biasVal = 0.01f;         // [biasval] siła biasu, 1/s
 
-    private Transform[] boids;
-    private Vector3[] velocities;
+    public float MinSpeed => minSpeed;
+    public float MaxSpeed => maxSpeed;
+    public int ScoutGroup1Count => scoutGroup1Count;
+    public int ScoutGroup2Count => scoutGroup2Count;
+    public Vector3 BoundsSize => boundsSize;
+    public IReadOnlyList<Rigidbody> Boids => boids; // w kolejności spawnu (= kolejność grup biasu)
 
-    private float visualRangeSqr;
-    private float protectedRangeSqr;
+    // Rigidbody jest jedynym źródłem pozycji i prędkości boida; ruch całkuje silnik fizyki.
+    private Rigidbody[] boids;
+
+    private float visualRangeSqr;                           // kwadrat visualRange (bez pierwiastkowania)
+    private float protectedRangeSqr;                        // kwadrat protectedRange
 
     private void Start()
     {
@@ -43,9 +51,9 @@ public class BoidsManager : MonoBehaviour
         SpawnBoids();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        float dt = Mathf.Min(Time.deltaTime, 0.1f); // fix w razie zaciecia
+        float dt = Time.fixedDeltaTime;
 
         for (int i = 0; i < boidCount; i++)
         {
@@ -55,8 +63,7 @@ public class BoidsManager : MonoBehaviour
 
     private void SpawnBoids()
     {
-        boids = new Transform[boidCount];
-        velocities = new Vector3[boidCount];
+        boids = new Rigidbody[boidCount];
 
         Vector3 half = boundsSize * 0.5f - Vector3.one * margin;
 
@@ -67,15 +74,18 @@ public class BoidsManager : MonoBehaviour
                 Random.Range(-half.y, half.y),
                 Random.Range(-half.z, half.z));
 
-            boids[i] = Instantiate(boidPrefab, transform.position + offset, Quaternion.identity, transform).transform;
-            velocities[i] = Random.onUnitSphere * Random.Range(minSpeed, maxSpeed);
+            Vector3 vel = Random.onUnitSphere * Random.Range(minSpeed, maxSpeed);
+
+            GameObject boid = Instantiate(boidPrefab, transform.position + offset, Quaternion.LookRotation(vel), transform);
+            boids[i] = boid.GetComponent<Rigidbody>();
+            boids[i].linearVelocity = vel;
         }
     }
 
     private void UpdateBoid(int i, float dt)
     {
         Vector3 pos = boids[i].position;
-        Vector3 vel = velocities[i];
+        Vector3 vel = boids[i].linearVelocity;
 
         Vector3 close = Vector3.zero;   // suma (r_i - r_j) dla boidów w zasięgu ochronnym
         Vector3 posAvg = Vector3.zero;  // suma pozycji widocznych sąsiadów
@@ -96,7 +106,7 @@ public class BoidsManager : MonoBehaviour
             else if (sqrDist < visualRangeSqr)
             {
                 posAvg += boids[j].position;
-                velAvg += velocities[j];
+                velAvg += boids[j].linearVelocity;
                 neighbors++;
             }
         }
@@ -133,10 +143,9 @@ public class BoidsManager : MonoBehaviour
         // Limity prędkości
         vel = LimitSpeed(vel);
 
-        // Pozycja
-        velocities[i] = vel;
-        boids[i].position = pos + vel * dt;
-        boids[i].forward = vel;
+        // Prędkość -> Rigidbody; pozycję całkuje fizyka w tym samym kroku
+        boids[i].linearVelocity = vel;
+        boids[i].MoveRotation(Quaternion.LookRotation(vel));
     }
 
     // Stałe skręcanie, gdy boid wejdzie w margines przy krawędzi.
