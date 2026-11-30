@@ -1342,11 +1342,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoidsManager
   boidPrefab: {fileID: 274485352254123996, guid: 0bd54259997854995b261d1e65fadc35, type: 3}
   boidCount: 100
-  visualRange: 4
-  protectedRange: 2
-  avoidFactor: 8
-  matchingFactor: 5
-  centeringFactor: 0.5
+  visualRange: 2
+  protectedRange: 1.2
+  avoidFactor: 12
+  matchingFactor: 3
+  centeringFactor: 0.4
   turnFactor: 6
   minSpeed: 2
   maxSpeed: 8
