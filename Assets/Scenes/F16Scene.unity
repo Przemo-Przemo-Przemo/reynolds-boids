@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: a47192543a3b9fe4baea8ae489f7d6e1, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 0}
+  m_Sun: {fileID: 410087040}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -204,6 +204,42 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 796205888}
     m_Modifications:
+    - target: {fileID: 558271682187460750, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_Color.rgba
+      value: 4282414079
+      objectReference: {fileID: 0}
+    - target: {fileID: 3007874260263121402, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.5336529
+      objectReference: {fileID: 0}
+    - target: {fileID: 3007874260263121402, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.100161284
+      objectReference: {fileID: 0}
+    - target: {fileID: 3007874260263121402, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.8253399
+      objectReference: {fileID: 0}
+    - target: {fileID: 3007874260263121402, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.154908
+      objectReference: {fileID: 0}
+    - target: {fileID: 3388024949285773546, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.92793334
+      objectReference: {fileID: 0}
+    - target: {fileID: 3388024949285773546, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.12744625
+      objectReference: {fileID: 0}
+    - target: {fileID: 3388024949285773546, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.34702393
+      objectReference: {fileID: 0}
+    - target: {fileID: 3388024949285773546, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.047661718
+      objectReference: {fileID: 0}
     - target: {fileID: 3570659740379372287, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -247,6 +283,50 @@ PrefabInstance:
     - target: {fileID: 3833716052885443766, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
       propertyPath: m_Name
       value: BiasIndicator
+      objectReference: {fileID: 0}
+    - target: {fileID: 5194528716149148993, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_Color.rgba
+      value: 4294941005
+      objectReference: {fileID: 0}
+    - target: {fileID: 5459174337735290404, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5459174337735290404, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 5459174337735290404, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5459174337735290404, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 5459174337735290404, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7245380561274173342, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7245380561274173342, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7245380561274173342, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7245380561274173342, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7245380561274173342, guid: 33e84223b76a3914e8251fe08d10adb4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -424,8 +504,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalRotation: {x: 0.16403788, y: 0.3259672, z: -0.057541385, w: 0.929261}
+  m_LocalPosition: {x: -24.23941, y: 14.24278, z: -29.9404}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -527,8 +607,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 2
+  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
+  m_Intensity: 1.3
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -590,7 +670,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.36964384, y: -0.23911762, z: 0.09904577, w: 0.89239913}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -735,18 +815,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f72bf699c27c54cbbb7bd5f9e13e7c8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoidsManager
-  boidPrefab: {fileID: 274485352254123996, guid: 0bd54259997854995b261d1e65fadc35, type: 3}
-  boidCount: 100
-  visualRange: 3
-  protectedRange: 0.6
-  avoidFactor: 8
+  boidPrefab: {fileID: 922261783616849766, guid: faa98b2551f091a4aa17eddbbb5e523c, type: 3}
+  boidCount: 20
+  visualRange: 5
+  protectedRange: 3
+  avoidFactor: 3
   matchingFactor: 5
   centeringFactor: 0.5
   turnFactor: 6
-  minSpeed: 2
-  maxSpeed: 8
-  boundsSize: {x: 20, y: 20, z: 20}
-  margin: 1
+  minSpeed: 10
+  maxSpeed: 30
+  boundsSize: {x: 15, y: 15, z: 15}
+  margin: 6
   scoutGroup1Count: 10
   scoutGroup2Count: 10
   biasVal: 0.001
@@ -780,7 +860,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BiasColors
   rightColor: {r: 1, g: 0.45, b: 0.25, a: 1}
   leftColor: {r: 0.3, g: 0.6, b: 1, a: 1}
-  materialName: Fish
+  materialName: F-16-airframe
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0

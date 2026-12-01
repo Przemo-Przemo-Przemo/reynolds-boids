@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f498ba40ba5a6284eb7cb61f31d55913, type: 3}
+  m_Name: f16
+  m_EditorClassIdentifier: Assembly-CSharp::BoidsPreset
+  description: 
+  boidCount: 20
+  visualRange: 5
+  protectedRange: 3
+  avoidFactor: 3
+  matchingFactor: 5
+  centeringFactor: 0.5
+  turnFactor: 6
+  minSpeed: 5
+  maxSpeed: 15
+  boundsSize: {x: 25, y: 25, z: 25}
+  margin: 6
+  scoutGroup1Count: 10
+  scoutGroup2Count: 10
+  biasVal: 0.001

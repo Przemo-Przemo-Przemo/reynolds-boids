@@ -8,7 +8,7 @@ public class BiasColors : MonoBehaviour
 {
     [SerializeField] private Color rightColor = new Color(1f, 0.45f, 0.25f); // grupa 1 (+x)
     [SerializeField] private Color leftColor = new Color(0.3f, 0.6f, 1f);    // grupa 2 (-x)
-    [SerializeField] private string materialName = "Fish";                   // tylko ciało, bez oczu
+    [SerializeField] private string materialName = "Fish";                   // materiał do zabarwienia (ryba: "Fish", F-16: "F-16-airframe")
 
     public Color RightColor => rightColor;
     public Color LeftColor => leftColor;
@@ -48,24 +48,19 @@ public class BiasColors : MonoBehaviour
             int side = SideOf(i, manager);
             if (side == 0) continue; // neutralne ryby zostają z oryginalną teksturą
 
-            var smr = manager.Boids[i].GetComponentInChildren<SkinnedMeshRenderer>();
-            int index = MaterialIndex(smr);
-            if (index < 0) continue;
+            // Wszystkie renderery boida (ryba: SkinnedMeshRenderer, F-16: kilka MeshRendererów)
+            foreach (var r in manager.Boids[i].GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    if (mats[m] == null || mats[m].name != materialName) continue;
 
-            smr.GetPropertyBlock(block, index);
-            block.SetColor(BaseColorId, side > 0 ? rightColor : leftColor);
-            smr.SetPropertyBlock(block, index);
+                    r.GetPropertyBlock(block, m);
+                    block.SetColor(BaseColorId, side > 0 ? rightColor : leftColor);
+                    r.SetPropertyBlock(block, m);
+                }
+            }
         }
-    }
-
-    private int MaterialIndex(Renderer r)
-    {
-        if (r == null) return -1;
-        var mats = r.sharedMaterials;
-        for (int i = 0; i < mats.Length; i++)
-        {
-            if (mats[i] != null && mats[i].name == materialName) return i;
-        }
-        return -1;
     }
 }
