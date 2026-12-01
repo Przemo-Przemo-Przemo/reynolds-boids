@@ -144,8 +144,21 @@ public class BoidsManager : MonoBehaviour
         vel = LimitSpeed(vel);
 
         // Prędkość -> Rigidbody; pozycję całkuje fizyka w tym samym kroku
-        boids[i].linearVelocity = vel;
-        boids[i].MoveRotation(Quaternion.LookRotation(vel));
+        boids[i].MoveRotation(Quaternion.LookRotation(vel));   // obrót z prędkości przed clampem (nie może być zerowa)
+        boids[i].linearVelocity = ClampToBounds(pos, vel, dt);
+    }
+
+    // Clamping: prędkość dobrana tak, żeby po kroku fizyki boid nie wyszedł poza boundsSize.
+    private Vector3 ClampToBounds(Vector3 pos, Vector3 vel, float dt)
+    {
+        Vector3 min = transform.position - boundsSize * 0.5f;
+        Vector3 max = transform.position + boundsSize * 0.5f;
+        Vector3 next = pos + vel * dt;
+        Vector3 clamped = new Vector3(
+            Mathf.Clamp(next.x, min.x, max.x),
+            Mathf.Clamp(next.y, min.y, max.y),
+            Mathf.Clamp(next.z, min.z, max.z));
+        return (clamped - pos) / dt;
     }
 
     // Stałe skręcanie, gdy boid wejdzie w margines przy krawędzi.
