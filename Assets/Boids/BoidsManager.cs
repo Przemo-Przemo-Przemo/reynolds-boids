@@ -43,6 +43,9 @@ public class BoidsManager : MonoBehaviour
     private float visualRangeSqr;                           // kwadrat visualRange (bez pierwiastkowania)
     private float protectedRangeSqr;                        // kwadrat protectedRange
 
+    // 1 dla osi o rozmiarze > 0, 0 dla osi "płaskich" (boundsSize = 0) - ruch tylko w pozostałych osiach
+    private Vector3 AxisMask => new Vector3(boundsSize.x > 0f ? 1f : 0f, boundsSize.y > 0f ? 1f : 0f, boundsSize.z > 0f ? 1f : 0f);
+
     private void Start()
     {
         visualRangeSqr = visualRange * visualRange;
@@ -66,7 +69,7 @@ public class BoidsManager : MonoBehaviour
         boids = new Boid[boidCount];
         transforms = new Transform[boidCount];
 
-        Vector3 half = boundsSize * 0.5f - Vector3.one * margin;
+        Vector3 half = Vector3.Scale(boundsSize * 0.5f - Vector3.one * margin, AxisMask);
 
         for (int i = 0; i < boidCount; i++)
         {
@@ -75,7 +78,7 @@ public class BoidsManager : MonoBehaviour
                 Random.Range(-half.y, half.y),
                 Random.Range(-half.z, half.z));
 
-            Vector3 vel = Random.onUnitSphere * Random.Range(minSpeed, maxSpeed);
+            Vector3 vel = Vector3.Scale(Random.onUnitSphere, AxisMask).normalized * Random.Range(minSpeed, maxSpeed);
 
             GameObject boid = Instantiate(boidPrefab, transform.position + offset, Quaternion.LookRotation(vel), transform);
             boids[i] = boid.GetComponent<Boid>();
@@ -142,6 +145,9 @@ public class BoidsManager : MonoBehaviour
             vel.x += (-1f - vel.x) * biasVal * dt;
         }
 
+        // Brak ruchu w osiach płaskich (boundsSize = 0)
+        vel = Vector3.Scale(vel, AxisMask);
+
         // Limity prędkości
         vel = LimitSpeed(vel);
 
@@ -165,7 +171,7 @@ public class BoidsManager : MonoBehaviour
     private Vector3 BoundaryTurn(Vector3 pos)
     {
         Vector3 local = pos - transform.position;
-        Vector3 limit = boundsSize * 0.5f - Vector3.one * margin;
+        Vector3 limit = Vector3.Scale(boundsSize * 0.5f - Vector3.one * margin, AxisMask);
         Vector3 turn = Vector3.zero;
 
         if (local.x < -limit.x) turn.x = turnFactor;
@@ -200,6 +206,6 @@ public class BoidsManager : MonoBehaviour
 
         // Wewnątrz tego sześcianu boidy nie są skręcane; na zewnątrz działa turnFactor.
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireCube(transform.position, boundsSize - Vector3.one * (2f * margin));
+        Gizmos.DrawWireCube(transform.position, Vector3.Scale(boundsSize - Vector3.one * (2f * margin), AxisMask));
     }
 }

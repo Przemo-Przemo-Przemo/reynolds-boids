@@ -22,7 +22,7 @@ MonoBehaviour:
   turnFactor: 6
   minSpeed: 2
   maxSpeed: 8
-  boundsSize: {x: 20, y: 20, z: 20}
+  boundsSize: {x: 20, y: 0, z: 20}
   margin: 1
   scoutGroup1Count: 10
   scoutGroup2Count: 10
