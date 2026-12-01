@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Animacja pływania ryby: tempo machania ogonem zależy od prędkości z Rigidbody,
+// Animacja pływania ryby: tempo machania ogonem zależy od prędkości boida (komponent Boid),
 // a wychylenia kości z klipu są wzmacniane w LateUpdate (klip sam w sobie jest bardzo subtelny).
-[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(Boid))]
 public class FishAnimator : MonoBehaviour
 {
     [Header("Tempo")]
@@ -26,7 +26,7 @@ public class FishAnimator : MonoBehaviour
         public bool isFin;
     }
 
-    private Rigidbody rb;
+    private Boid boid;
     private Animator animator;
     private BoidsManager manager;
     private readonly List<AnimatedBone> bones = new List<AnimatedBone>();
@@ -36,7 +36,7 @@ public class FishAnimator : MonoBehaviour
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody>();
+        boid = GetComponent<Boid>();
         animator = GetComponentInChildren<Animator>();
 
         amplitudeMul = Random.Range(1f - amplitudeVariation, 1f + amplitudeVariation);
@@ -82,7 +82,7 @@ public class FishAnimator : MonoBehaviour
             ? (manager.MinSpeed + manager.MaxSpeed) * 0.5f
             : fallbackReferenceSpeed;
 
-        animator.speed = animSpeedScale * speedMul * rb.linearVelocity.magnitude / referenceSpeed;
+        animator.speed = animSpeedScale * speedMul * boid.Velocity.magnitude / referenceSpeed;
     }
 
     private void LateUpdate()

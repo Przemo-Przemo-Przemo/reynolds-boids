@@ -4,7 +4,7 @@ using UnityEngine;
 public class BoidsManager : MonoBehaviour
 {
     [Header("Spawn")]
-    [SerializeField] private GameObject boidPrefab;         // prefab ryby (musi mieć Rigidbody)
+    [SerializeField] private GameObject boidPrefab;         // prefab ryby (musi mieć komponent Boid)
     [SerializeField] private int boidCount = 100;           // liczba boidów (koszt rośnie kwadratowo)
 
     [Header("Zasięgi (r_v, r_p)")]
@@ -35,10 +35,10 @@ public class BoidsManager : MonoBehaviour
     public int ScoutGroup1Count => scoutGroup1Count;
     public int ScoutGroup2Count => scoutGroup2Count;
     public Vector3 BoundsSize => boundsSize;
-    public IReadOnlyList<Rigidbody> Boids => boids; // w kolejności spawnu (= kolejność grup biasu)
+    public IReadOnlyList<Transform> Boids => transforms; // w kolejności spawnu (= kolejność grup biasu)
 
-    // Rigidbody jest jedynym źródłem pozycji i prędkości boida; ruch całkuje silnik fizyki.
-    private Rigidbody[] boids;
+    private Boid[] boids;                                   // prędkości boidów
+    private Transform[] transforms;                         // pozycje boidów (cache transformów)
 
     private float visualRangeSqr;                           // kwadrat visualRange (bez pierwiastkowania)
     private float protectedRangeSqr;                        // kwadrat protectedRange
@@ -63,7 +63,8 @@ public class BoidsManager : MonoBehaviour
 
     private void SpawnBoids()
     {
-        boids = new Rigidbody[boidCount];
+        boids = new Boid[boidCount];
+        transforms = new Transform[boidCount];
 
         Vector3 half = boundsSize * 0.5f - Vector3.one * margin;
 
@@ -77,15 +78,16 @@ public class BoidsManager : MonoBehaviour
             Vector3 vel = Random.onUnitSphere * Random.Range(minSpeed, maxSpeed);
 
             GameObject boid = Instantiate(boidPrefab, transform.position + offset, Quaternion.LookRotation(vel), transform);
-            boids[i] = boid.GetComponent<Rigidbody>();
-            boids[i].linearVelocity = vel;
+            boids[i] = boid.GetComponent<Boid>();
+            boids[i].Velocity = vel;
+            transforms[i] = boid.transform;
         }
     }
 
     private void UpdateBoid(int i, float dt)
     {
-        Vector3 pos = boids[i].position;
-        Vector3 vel = boids[i].linearVelocity;
+        Vector3 pos = transforms[i].position;
+        Vector3 vel = boids[i].Velocity;
 
         Vector3 close = Vector3.zero;   // suma (r_i - r_j) dla boidów w zasięgu ochronnym
         Vector3 posAvg = Vector3.zero;  // suma pozycji widocznych sąsiadów
@@ -96,7 +98,7 @@ public class BoidsManager : MonoBehaviour
         {
             if (i == j) continue;
 
-            Vector3 diff = pos - boids[j].position;
+            Vector3 diff = pos - transforms[j].position;
             float sqrDist = diff.sqrMagnitude;
 
             if (sqrDist < protectedRangeSqr)
@@ -105,8 +107,8 @@ public class BoidsManager : MonoBehaviour
             }
             else if (sqrDist < visualRangeSqr)
             {
-                posAvg += boids[j].position;
-                velAvg += boids[j].linearVelocity;
+                posAvg += transforms[j].position;
+                velAvg += boids[j].Velocity;
                 neighbors++;
             }
         }
@@ -143,22 +145,20 @@ public class BoidsManager : MonoBehaviour
         // Limity prędkości
         vel = LimitSpeed(vel);
 
-        // Prędkość -> Rigidbody; pozycję całkuje fizyka w tym samym kroku
-        boids[i].MoveRotation(Quaternion.LookRotation(vel));   // obrót z prędkości przed clampem (nie może być zerowa)
-        boids[i].linearVelocity = ClampToBounds(pos, vel, dt);
+        // Pozycja: x = x + v * dt, przycięta do zbiornika (clamp)
+        boids[i].Velocity = vel;
+        transforms[i].SetPositionAndRotation(ClampToBounds(pos + vel * dt), Quaternion.LookRotation(vel));
     }
 
-    // Clamping: prędkość dobrana tak, żeby po kroku fizyki boid nie wyszedł poza boundsSize.
-    private Vector3 ClampToBounds(Vector3 pos, Vector3 vel, float dt)
+    // Clamping: pozycja przycięta do boundsSize - boid nie może wyjść z akwarium.
+    private Vector3 ClampToBounds(Vector3 p)
     {
         Vector3 min = transform.position - boundsSize * 0.5f;
         Vector3 max = transform.position + boundsSize * 0.5f;
-        Vector3 next = pos + vel * dt;
-        Vector3 clamped = new Vector3(
-            Mathf.Clamp(next.x, min.x, max.x),
-            Mathf.Clamp(next.y, min.y, max.y),
-            Mathf.Clamp(next.z, min.z, max.z));
-        return (clamped - pos) / dt;
+        return new Vector3(
+            Mathf.Clamp(p.x, min.x, max.x),
+            Mathf.Clamp(p.y, min.y, max.y),
+            Mathf.Clamp(p.z, min.z, max.z));
     }
 
     // Stałe skręcanie, gdy boid wejdzie w margines przy krawędzi.
