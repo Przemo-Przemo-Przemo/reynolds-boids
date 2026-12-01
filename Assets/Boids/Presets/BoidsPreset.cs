@@ -1,5 +1,7 @@
 using UnityEngine;
 
+#pragma warning disable 0414 // pola czyta edytor przez SerializedObject (BoidsPresetUtility), nie kod
+
 // Zestaw współczynników BoidsManagera. Nazwy pól MUSZĄ być takie same jak w BoidsManager -
 // kopiowanie (BoidsPresetUtility) dopasowuje pola po nazwie.
 [CreateAssetMenu(menuName = "Boids/Preset", fileName = "BoidsPreset")]

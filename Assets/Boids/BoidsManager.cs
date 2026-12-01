@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using DataStructures.ViliWonka.KDTree;
 using UnityEngine;
 
 public class BoidsManager : MonoBehaviour
 {
     [Header("Spawn")]
     [SerializeField] private GameObject boidPrefab;         // prefab ryby (musi mieć komponent Boid)
-    [SerializeField] private int boidCount = 100;           // liczba boidów (koszt rośnie kwadratowo)
+    [SerializeField] private int boidCount = 100;           // liczba boidów (sąsiedzi szukani przez KD-tree)
 
     [Header("Zasięgi (r_v, r_p)")]
     [SerializeField] private float visualRange = 3f;        // [visual_range] zasięg widzenia sąsiadów (alignment + cohesion)
@@ -40,6 +41,11 @@ public class BoidsManager : MonoBehaviour
     private Boid[] boids;                                   // prędkości boidów
     private Transform[] transforms;                         // pozycje boidów (cache transformów)
 
+    private KDTree tree;                                    // KD-tree pozycji z początku kroku (tree.Points = snapshot pozycji)
+    private KDQuery query;                                  // obiekt zapytań KD-tree (wielokrotnego użytku)
+    private readonly List<int> found = new List<int>();     // indeksy boidów znalezionych w promieniu
+    private Vector3[] velSnapshot;                          // prędkości z początku kroku
+
     private float visualRangeSqr;                           // kwadrat visualRange (bez pierwiastkowania)
     private float protectedRangeSqr;                        // kwadrat protectedRange
 
@@ -58,6 +64,14 @@ public class BoidsManager : MonoBehaviour
     {
         float dt = Time.fixedDeltaTime;
 
+        // Snapshot stanu i przebudowa KD-tree - wszystkie boidy liczą krok z tych samych danych
+        for (int i = 0; i < boidCount; i++)
+        {
+            tree.Points[i] = transforms[i].position;
+            velSnapshot[i] = boids[i].Velocity;
+        }
+        tree.Rebuild();
+
         for (int i = 0; i < boidCount; i++)
         {
             UpdateBoid(i, dt);
@@ -68,6 +82,8 @@ public class BoidsManager : MonoBehaviour
     {
         boids = new Boid[boidCount];
         transforms = new Transform[boidCount];
+        velSnapshot = new Vector3[boidCount];
+        Vector3[] points = new Vector3[boidCount];
 
         Vector3 half = Vector3.Scale(boundsSize * 0.5f - Vector3.one * margin, AxisMask);
 
@@ -84,24 +100,34 @@ public class BoidsManager : MonoBehaviour
             boids[i] = boid.GetComponent<Boid>();
             boids[i].Velocity = vel;
             transforms[i] = boid.transform;
+            points[i] = boid.transform.position;
         }
+
+        tree = new KDTree(points, 16);
+        query = new KDQuery();
     }
 
     private void UpdateBoid(int i, float dt)
     {
-        Vector3 pos = transforms[i].position;
-        Vector3 vel = boids[i].Velocity;
+        Vector3[] points = tree.Points;
+        Vector3 pos = points[i];
+        Vector3 vel = velSnapshot[i];
 
         Vector3 close = Vector3.zero;   // suma (r_i - r_j) dla boidów w zasięgu ochronnym
         Vector3 posAvg = Vector3.zero;  // suma pozycji widocznych sąsiadów
         Vector3 velAvg = Vector3.zero;  // suma prędkości widocznych sąsiadów
         int neighbors = 0;
 
-        for (int j = 0; j < boidCount; j++)
+        // Tylko boidy w promieniu (KD-tree) zamiast wszystkich n
+        found.Clear();
+        query.Radius(tree, pos, Mathf.Max(visualRange, protectedRange), found);
+
+        for (int k = 0; k < found.Count; k++)
         {
+            int j = found[k];
             if (i == j) continue;
 
-            Vector3 diff = pos - transforms[j].position;
+            Vector3 diff = pos - points[j];
             float sqrDist = diff.sqrMagnitude;
 
             if (sqrDist < protectedRangeSqr)
@@ -110,8 +136,8 @@ public class BoidsManager : MonoBehaviour
             }
             else if (sqrDist < visualRangeSqr)
             {
-                posAvg += transforms[j].position;
-                velAvg += boids[j].Velocity;
+                posAvg += points[j];
+                velAvg += velSnapshot[j];
                 neighbors++;
             }
         }
