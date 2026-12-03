@@ -1,0 +1,306 @@
+% Prezentacja Beamer — motyw NewPwr
+% Kompilacja: pdflatex prezentacja.tex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Spróbuj załadować Carlito, jeśli dostępna; w przeciwnym razie użyj lmodern
+\IfFileExists{carlito.sty}{%
+  \usepackage{carlito} % czcionka Carlito
+}{%
+  \usepackage{lmodern} % fallback: Latin Modern
+}
+\usetheme[]{NewPwr} % motyw PWr (NewPwr)
+\usepackage{tikz}
+\usepackage{array}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{img/}}
+
+\title{Boidy: replikacja modelu stada}
+\subtitle{Separacja, wyrównanie, spójność i zwiadowcy (bias) w Unity}
+\author{\textbf{Przemysław Cwalina, Przemysław Bogdański}}
+\institute{Fizyka systemów złożonych, F2: projekt replikacji}
+\date{grudzień 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ====================================================================
+\section{Wstęp}
+
+\begin{frame}{Czym są boidy?}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item Reynolds (1987): \textit{bird-oid objects}
+        \item każdy agent widzi \textbf{tylko sąsiadów}
+        \item 3 lokalne reguły $\Rightarrow$ globalne stado
+        \item emergencja: nikt nie steruje stadem
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{src_flock.png}
+    \end{column}
+  \end{columns}
+  \note{Boidy to klasyczny model agentowy. Nie ma lidera ani globalnej informacji: każdy boid reaguje tylko na sąsiadów w swoim zasięgu widzenia. Mimo to powstaje zachowanie przypominające ławice ryb i murmuracje szpaków.}
+\end{frame}
+
+\begin{frame}{Źródło replikacji}
+  \begin{itemize}
+    \item \textbf{V. Hunter Adams}, \textit{Boids algorithm, augmented for distributed consensus},
+      Cornell ECE 4760/5730\\
+      {\small\url{https://vanhunteradams.com/Pico/Animal_Movement/Boids-algorithm.html}}
+    \item algorytm + \textbf{konkretne wartości parametrów} + film z symulacji (RP2040, VGA)
+    \item rozszerzenie o \textbf{zwiadowców} wg Couzin i in., \textit{Nature} 433 (2005):
+      część osobników „wie”, dokąd lecieć
+  \end{itemize}
+  \note{Wybraliśmy to źródło, bo podaje kompletny pseudokod i wartości parametrów użyte w filmie, więc można porównać wynik 1:1. Bias pochodzi z pracy Couzina o podejmowaniu decyzji w grupach zwierząt.}
+\end{frame}
+
+% ====================================================================
+\section{Model}
+
+\begin{frame}{Stan i sąsiedztwo}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item stan boida: $\mathbf{x}_i,\ \mathbf{v}_i$
+        \item \textbf{zasięg widzenia} $r_v$: wyrównanie + spójność
+        \item \textbf{strefa ochronna} $r_p < r_v$: separacja
+        \item boid w $r_p$ nie liczy się do średnich
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{src_separation.png}
+    \end{column}
+  \end{columns}
+  \note{Dwa okręgi: wewnętrzny to przestrzeń osobista, zewnętrzny to zasięg widzenia. Ważny szczegół z pseudokodu: sąsiad w strefie ochronnej wpływa tylko na separację, nie wchodzi do średniej pozycji ani prędkości.}
+\end{frame}
+
+\begin{frame}{Reguła 1: separacja}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \[
+        \mathbf{v}_i \mathrel{+}= k_{avoid}\sum_{|\mathbf{x}_i-\mathbf{x}_j|<r_p} (\mathbf{x}_i-\mathbf{x}_j)
+      \]
+      „odsuń się od zbyt bliskich”
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{src_separation.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Reguła 2: wyrównanie (alignment)}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \[
+        \mathbf{v}_i \mathrel{+}= k_{match}\,\big(\bar{\mathbf{v}}_{r_v} - \mathbf{v}_i\big)
+      \]
+      „leć jak sąsiedzi”
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{src_alignment.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Reguła 3: spójność (cohesion)}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \[
+        \mathbf{v}_i \mathrel{+}= k_{center}\,\big(\bar{\mathbf{x}}_{r_v} - \mathbf{x}_i\big)
+      \]
+      „leć do środka grupy”
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{src_cohesion.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Wewnętrzny margines i limity prędkości}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \small
+\begin{verbatim}
+if x < leftmargin:   vx += turnfactor
+if x > rightmargin:  vx -= turnfactor
+if y > bottommargin: vy -= turnfactor
+if y < topmargin:    vy += turnfactor
+\end{verbatim}
+      \begin{itemize}
+        \item margines: prostokąt \textbf{wewnątrz} obszaru (100 px od krawędzi)
+        \item poza nim: co klatkę stała poprawka $\Rightarrow$ zawracanie po łuku
+        \item $v_{min} \le |\mathbf{v}_i| \le v_{max}$ (clamp)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{src_edges.png}
+    \end{column}
+  \end{columns}
+  \note{Margines to wewnętrzny prostokąt, a nie krawędź obszaru. Dopóki boid jest poza nim, co klatkę dostaje stałą poprawkę prędkości turnfactor w stronę środka, niezależnie w każdej osi. Dlatego nie odbija się, tylko zawraca łukiem, a promień skrętu zależy od turnfactor. Minimalna prędkość odpowiada temu, że ptaki w locie nigdy się nie zatrzymują.}
+\end{frame}
+
+\begin{frame}{Bias: zwiadowcy (Couzin 2005)}
+  \begin{itemize}
+    \item dwie grupy zwiadowców: \textbf{prawo} ($s=+1$) i \textbf{lewo} ($s=-1$)
+  \end{itemize}
+  \[
+    v_x \leftarrow (1-b)\,v_x + b\,s
+  \]
+  \begin{itemize}
+    \item $b$ = \texttt{biasval} (mały, np.\ $0{,}001$ na klatkę)
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+\section{Implementacja}
+
+\begin{frame}{Nasza implementacja (Unity, C\#)}
+  \begin{itemize}
+    \item \texttt{BoidsManager}: jeden krok = \texttt{FixedUpdate}, $\Delta t = 0{,}02$ s
+    \item \textbf{migawka stanu}: wszystkie boidy liczą krok z tych samych danych
+    \item \textbf{KD-drzewo}: sąsiedzi w promieniu zamiast $O(N^2)$
+    \item 3D lub 2D (\texttt{boundsSize.y = 0} blokuje oś)
+    \item \textbf{presety} (\texttt{ScriptableObject}): zapis/wczytanie zestawu parametrów
+  \end{itemize}
+  \note{W źródle boidy aktualizowane są po kolei w miejscu, więc późniejsze boidy widzą już zaktualizowane pozycje wcześniejszych. U nas jest aktualizacja synchroniczna, co jest czystsze fizycznie. KD-drzewo przebudowywane jest co krok.}
+\end{frame}
+
+\begin{frame}{Scena 1: akwarium 3D}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.8\textheight,keepaspectratio]{akwarium_3d.png}
+  \note{100 ryb, zbiornik 20x20x20, preset Akwarium. Kolorowe ryby to zwiadowcy: pomarańczowe ciągną w prawo, niebieskie w lewo. Strzałki pokazują kierunki biasu.}
+\end{frame}
+
+\begin{frame}{Scena 2: klucz F-16}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.8\textheight,keepaspectratio]{f16_szyk.png}
+  \note{Ten sam BoidsManager, tylko inny prefab i preset: 20 samolotów, większa strefa ochronna i silniejsze wyrównanie, więc powstaje coś na kształt szyku.}
+\end{frame}
+
+% ====================================================================
+\section{Replikacja}
+
+\begin{frame}{Przeliczenie jednostek: piksele/klatkę $\to$ jednostki/s}
+  \begin{itemize}
+    \item źródło: $\Delta t = 1$ klatka
+    \item my: $\Delta t = 0{,}02$
+  \end{itemize}
+  \note{U nas prędkość zmienia się o przyspieszenie razy dt, a w źródle o samą wartość na klatkę. Stąd współczynniki działające na odległości dzielimy przez dt kwadrat, a działające na prędkości przez dt. Preset nazywa się Replikacja2D-Adams.}
+\end{frame}
+
+\begin{frame}{Oryginał vs nasza replikacja}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \href{https://www.youtube.com/watch?v=Yqq5_NW-YZs}{%
+        \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{src_video_thumb.jpg}}\\[1ex]
+      {\small Adams, RP2040 + VGA\\
+      \url{https://youtu.be/Yqq5_NW-YZs}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{replikacja_2d.png}\\[1ex]
+      {\small Unity, 300 boidów, te same parametry}
+    \end{column}
+  \end{columns}
+  \note{Tu puszczamy film z oryginału, kliknięcie w miniaturę go otwiera. Biała ramka to margines, w którym działa turnfactor, w obu przypadkach. Widać to samo zachowanie: zwarta, wydłużona ławica zawraca łukiem w marginesie, a część boidów wylatuje za ramkę.}
+\end{frame}
+
+\begin{frame}{Ta sama dynamika w czasie}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{replikacja_2d.png}\\[1ex]
+      {\small $t$}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{replikacja_2d_b.png}\\[1ex]
+      {\small $t + 4$ s}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+\section{Weryfikacja}
+
+\begin{frame}{Sanity check: wyłączamy wyrównanie i spójność}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{replikacja_2d.png}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{test_tylko_separacja.png}
+    \end{column}
+  \end{columns}
+  \vspace{1ex}
+  $\Rightarrow$ stado znika, zostaje „gaz” boidów
+\end{frame}
+
+\begin{frame}{Wpływ jednego parametru: zasięg widzenia $r_v$}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{akwarium_3d.png}\\[1ex]
+      $r_v = 10$: duże ławice
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{akwarium_maly_range.png}\\[1ex]
+      $r_v = 1$: wiele małych grup
+    \end{column}
+  \end{columns}
+  \note{Presety Akwarium i Akwarium-MalyRange różnią się tylko zasięgiem widzenia i strefą ochronną. Przy mniejszym zasięgu boidy nie widzą dalszych grup, więc stado rozpada się na wiele małych klastrów.}
+\end{frame}
+
+\begin{frame}{Zwiadowcy w działaniu}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{replikacja_2d_bias.png}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item 60 z 300 boidów ciągnie w \textbf{prawo}, 60 w \textbf{lewo}
+        \item $b = 12$.
+        \item niebieskie zbierają się po lewej, pomarańczowe po prawej
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+\begin{frame}{Źródła}
+  \small
+  \begin{itemize}
+    \item V. H. Adams, \textit{Boids algorithm, augmented for distributed consensus}, Cornell ECE 4760/5730,
+      \url{https://vanhunteradams.com/Pico/Animal_Movement/Boids-algorithm.html}
+    \item V. H. Adams, \textit{Boids animation on VGA using RP2040} (film),
+      \url{https://www.youtube.com/watch?v=Yqq5_NW-YZs}
+    \item C. W. Reynolds, \textit{Flocks, herds and schools: a distributed behavioral model}, SIGGRAPH (1987)
+    \item I. D. Couzin, J. Krause, N. R. Franks, S. A. Levin, \textit{Effective leadership and decision-making in animal groups on the move}, Nature 433, 513--516 (2005)
+  \end{itemize}
+\end{frame}
+
+% Slajd końcowy
+\begin{frame}{Dziękujemy za uwagę}
+  \centering
+  \vfill
+  \Huge Dziękujemy za uwagę
+  \vfill
+\end{frame}
+
+\end{document}

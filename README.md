@@ -35,4 +35,4 @@ Obiekt `BoidsManager` → sekcja **Presety** w Inspectorze → wybierz preset (`
 
 - `Assets/Boids/` – `BoidsManager` (model, KD-drzewo), presety, edytor
 - `Assets/Aquarium/`, `Assets/Simulation/` – otoczenie, kamera, suwak prędkości
-- `Prezentacja/` – slajdy (Markdown → Beamer) i screenshoty
+- `Prezentacja/` – slajdy (Beamer, motyw NewPwr; `pdflatex prezentacja.tex`) i screenshoty
