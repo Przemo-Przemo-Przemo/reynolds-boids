@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f498ba40ba5a6284eb7cb61f31d55913, type: 3}
+  m_Name: Replikacja2D-Adams
+  m_EditorClassIdentifier: Assembly-CSharp::BoidsPreset
+  description: Replikacja V. H. Adams (Cornell ECE 4760), 2D, 1 px = 0.1 j., 1 klatka
+    = 0.02 s
+  boidCount: 300
+  visualRange: 4
+  protectedRange: 0.8
+  avoidFactor: 125.0001
+  matchingFactor: 2.500001
+  centeringFactor: 1.2500011
+  turnFactor: 50.000042
+  minSpeed: 15.000006
+  maxSpeed: 30.000011
+  boundsSize: {x: 64, y: 0, z: 48}
+  margin: 10
+  scoutGroup1Count: 0
+  scoutGroup2Count: 0
+  biasVal: 0.050000023
