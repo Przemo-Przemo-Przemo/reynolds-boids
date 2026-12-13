@@ -1,4 +1,4 @@
-# boid-my-richard
+# reynolds-boids
 
 Symulacja stada (boidy) w Unity, oparta na
 [Boids algorithm – V. Hunter Adams, Cornell ECE 4760](https://vanhunteradams.com/Pico/Animal_Movement/Boids-algorithm.html).
